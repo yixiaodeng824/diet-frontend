@@ -1,0 +1,152 @@
+<view class="container">
+  <!-- 加载中 -->
+  <view wx:if="{{isLoading}}" class="loading-box">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 无数据 -->
+  <view wx:elif="{{!hasData}}" class="loading-box">
+    <text class="empty-icon">📊</text>
+    <text class="empty-text">暂无本周饮食数据</text>
+    <text class="empty-hint">去拍照记录一些食物吧</text>
+  </view>
+
+  <!-- 周报主体 -->
+  <view wx:else>
+    <!-- 顶部概览 -->
+    <view class="header-card">
+      <text class="header-title">本周饮食概览</text>
+      <text class="header-sub">{{totalMeals}} 餐 · {{weekDays.length}} 天</text>
+    </view>
+
+    <!-- 课表式每日记录 -->
+    <view class="schedule">
+      <view class="day-column" wx:for="{{weekDays}}" wx:key="date" wx:for-item="day">
+        <!-- 日期头 -->
+        <view class="day-header {{day.isToday ? 'today' : ''}}">
+          <text class="day-label">{{day.dayLabel}}</text>
+          <text class="day-date">{{day.date.slice(5)}}</text>
+          <text class="day-cal-total">{{day.totalCalories}} 大卡</text>
+        </view>
+
+        <!-- 四个餐段 -->
+        <view class="meal-slot">
+          <!-- 早餐 -->
+          <view class="meal-block" wx:if="{{day.meals.breakfast.length}}">
+            <view class="meal-label" style="border-left-color: #e67e22;">
+              <text class="meal-label-text">早餐</text>
+            </view>
+            <view class="meal-items">
+              <view class="meal-item" wx:for="{{day.meals.breakfast}}" wx:key="food_name" wx:for-item="item">
+                <text class="meal-food">{{item.food_name}}</text>
+                <text class="meal-canteen">{{item.canteen}}</text>
+                <text class="meal-cal">{{item.calories}} 大卡</text>
+              </view>
+            </view>
+          </view>
+          <view wx:else class="meal-block meal-empty">
+            <view class="meal-label" style="border-left-color: #e67e22;">
+              <text class="meal-label-text">早餐</text>
+            </view>
+            <view class="meal-items"><text class="meal-empty-text">—</text></view>
+          </view>
+
+          <!-- 午餐 -->
+          <view class="meal-block" wx:if="{{day.meals.lunch.length}}">
+            <view class="meal-label" style="border-left-color: #07c160;">
+              <text class="meal-label-text">午餐</text>
+            </view>
+            <view class="meal-items">
+              <view class="meal-item" wx:for="{{day.meals.lunch}}" wx:key="food_name" wx:for-item="item">
+                <text class="meal-food">{{item.food_name}}</text>
+                <text class="meal-canteen">{{item.canteen}}</text>
+                <text class="meal-cal">{{item.calories}} 大卡</text>
+              </view>
+            </view>
+          </view>
+          <view wx:else class="meal-block meal-empty">
+            <view class="meal-label" style="border-left-color: #07c160;">
+              <text class="meal-label-text">午餐</text>
+            </view>
+            <view class="meal-items"><text class="meal-empty-text">—</text></view>
+          </view>
+
+          <!-- 晚餐 -->
+          <view class="meal-block" wx:if="{{day.meals.dinner.length}}">
+            <view class="meal-label" style="border-left-color: #3498db;">
+              <text class="meal-label-text">晚餐</text>
+            </view>
+            <view class="meal-items">
+              <view class="meal-item" wx:for="{{day.meals.dinner}}" wx:key="food_name" wx:for-item="item">
+                <text class="meal-food">{{item.food_name}}</text>
+                <text class="meal-canteen">{{item.canteen}}</text>
+                <text class="meal-cal">{{item.calories}} 大卡</text>
+              </view>
+            </view>
+          </view>
+          <view wx:else class="meal-block meal-empty">
+            <view class="meal-label" style="border-left-color: #3498db;">
+              <text class="meal-label-text">晚餐</text>
+            </view>
+            <view class="meal-items"><text class="meal-empty-text">—</text></view>
+          </view>
+
+          <!-- 加餐 -->
+          <view class="meal-block" wx:if="{{day.meals.snack.length}}">
+            <view class="meal-label" style="border-left-color: #95a5a6;">
+              <text class="meal-label-text">加餐</text>
+            </view>
+            <view class="meal-items">
+              <view class="meal-item" wx:for="{{day.meals.snack}}" wx:key="food_name" wx:for-item="item">
+                <text class="meal-food">{{item.food_name}}</text>
+                <text class="meal-canteen">{{item.canteen}}</text>
+                <text class="meal-cal">{{item.calories}} 大卡</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 食堂统计 -->
+    <view class="section" wx:if="{{canteenSummary.length}}">
+      <text class="section-title">🏫 食堂统计</text>
+      <view class="canteen-row" wx:for="{{canteenSummary}}" wx:key="name" wx:for-item="c">
+        <text class="canteen-name">{{c.name}}</text>
+        <text class="canteen-count">{{c.meal_count}} 次 · 均 {{c.avg_calories}} 大卡</text>
+      </view>
+    </view>
+
+    <!-- AI 周报 -->
+    <button class="report-btn" bindtap="generateReport" disabled="{{aiLoading}}">
+      {{aiLoading ? 'AI 分析中...' : '🤖 生成 AI 周报'}}
+    </button>
+
+    <view class="section" wx:if="{{aiReport}}">
+      <view wx:if="{{aiReport.error}}" class="error-card">
+        <text>⚠️ {{aiReport.error}}</text>
+      </view>
+      <view wx:else>
+        <view class="ai-header">
+          <view class="score-circle">
+            <text class="score-num">{{aiReport.weekly_score}}</text>
+            <text class="score-label">分</text>
+          </view>
+          <text class="ai-overall">{{aiReport.overall}}</text>
+        </view>
+        <view class="ai-block" wx:if="{{aiReport.nutrition_trend}}">
+          <text class="ai-block-title">📈 营养趋势</text>
+          <text class="ai-block-text">{{aiReport.nutrition_trend}}</text>
+        </view>
+        <view class="ai-block" wx:if="{{aiReport.improvement_suggestions && aiReport.improvement_suggestions.length}}">
+          <text class="ai-block-title">💪 改进建议</text>
+          <text class="ai-suggestion" wx:for="{{aiReport.improvement_suggestions}}" wx:key="*this">✅ {{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section" wx:if="{{aiError && !aiReport}}">
+      <view class="error-card"><text>⚠️ {{aiError}}</text></view>
+    </view>
+  </view>
+</view>

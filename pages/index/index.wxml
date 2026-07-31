@@ -35,6 +35,14 @@
       </view>
       <view class="card-arrow">→</view>
     </view>
+    <view class="card" bindtap="goToWeeklyReport">
+      <view class="card-icon">📊</view>
+      <view class="card-content">
+        <text class="card-title">周饮食报告</text>
+        <text class="card-desc">AI分析本周饮食，个性化改进建议</text>
+      </view>
+      <view class="card-arrow">→</view>
+    </view>
   </view>
 
   <view class="tip" wx:if="{{!userInfo || !userInfo.goal}}">

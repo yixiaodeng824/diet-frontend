@@ -21,7 +21,7 @@
     <view class="result-card">
       <view class="food-name-row">
         <text class="food-name">{{yoloResult.food_name}}</text>
-        <text class="confidence">可信度 {{yoloResult.confidence_rate || (yoloResult.confidence * 100).toFixed(0)}}%</text>
+        <text class="confidence">可信度 {{yoloResult.confidence_rate}}%</text>
       </view>
       <view class="nutrition-grid">
         <view class="nutrition-item">
@@ -47,46 +47,27 @@
       </view>
     </view>
 
-    <!-- 保存按钮 -->
-    <button bindtap="saveToTodayRecord" type="primary" style="margin-top:30rpx;">
-      保存到今日饮食
-    </button>
+    <!-- 操作按钮组 -->
+    <view class="action-buttons">
+      <button bindtap="aiAnalysis" class="ai-btn" disabled="{{deepseekLoading}}" wx:if="{{!deepseekResult}}">
+        {{deepseekLoading ? 'AI 分析中...' : '🤖 AI 深度分析'}}
+      </button>
+      <button bindtap="saveToTodayRecord" type="primary" class="save-btn">
+        保存到今日饮食
+      </button>
+    </view>
   </view>
 
-  <!-- DeepSeek AI 百科 -->
+  <!-- DeepSeek AI 百科（打字机效果） -->
   <view class="deepseek-section" wx:if="{{deepseekResult}}">
     <view class="result-title">🤖 AI 食物百科</view>
     <view class="deepseek-card">
-      <view wx:if="{{deepseekResult.description}}" class="ds-block">
-        <text class="ds-label">📖 简介</text>
-        <text class="ds-text">{{deepseekResult.description}}</text>
-      </view>
-      <view wx:if="{{deepseekResult.nutrition_benefits}}" class="ds-block">
-        <text class="ds-label">🥗 营养功效</text>
-        <text class="ds-text">{{deepseekResult.nutrition_benefits}}</text>
-      </view>
-      <view wx:if="{{deepseekResult.health_tips}}" class="ds-block">
-        <text class="ds-label">💡 健康建议</text>
-        <text class="ds-text">{{deepseekResult.health_tips}}</text>
-      </view>
-      <view wx:if="{{deepseekResult.calorie_level}}" class="ds-block">
-        <text class="ds-label">🔥 热量等级</text>
-        <text class="ds-tag">{{deepseekResult.calorie_level}}</text>
-      </view>
-      <view wx:if="{{deepseekResult.cooking_methods && deepseekResult.cooking_methods.length}}" class="ds-block">
-        <text class="ds-label">👨‍🍳 推荐做法</text>
-        <view wx:for="{{deepseekResult.cooking_methods}}" wx:key="*this" class="ds-method">
-          <text class="ds-index">{{index + 1}}.</text>
-          <text class="ds-text">{{item}}</text>
-        </view>
-      </view>
-      <view wx:if="{{deepseekResult.pairing_suggestions}}" class="ds-block">
-        <text class="ds-label">🍽️ 搭配推荐</text>
-        <text class="ds-text">{{deepseekResult.pairing_suggestions}}</text>
-      </view>
-      <view wx:if="{{deepseekResult.search_summary}}" class="ds-block">
-        <text class="ds-label">🔍 了解更多</text>
-        <text class="ds-text ds-search">{{deepseekResult.search_summary}}</text>
+      <text class="ds-typing-text">
+        {{aiDisplayText}}
+        <text wx:if="{{aiTyping}}" class="ds-cursor">|</text>
+      </text>
+      <view wx:if="{{aiTypingDone && !deepseekResult.error}}" class="ds-done-line">
+        <text class="ds-done-check">✅ 分析完成</text>
       </view>
     </view>
   </view>
