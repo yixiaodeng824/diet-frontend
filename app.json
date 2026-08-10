@@ -5,7 +5,8 @@
     "pages/profile/profile",
     "pages/analysis/analysis",
     "pages/recommendation/recommendation",
-    "pages/today/today"
+    "pages/today/today",
+    "pages/weekly_report/index"
   ],
   "window": {
     "navigationBarTitleText": "膳食健康助手",

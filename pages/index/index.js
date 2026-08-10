@@ -31,6 +31,12 @@ Page({
       url: '/pages/today/today'
     });
   },
+  // 跳转到周报页面
+  goToWeeklyReport() {
+    wx.navigateTo({
+      url: '/pages/weekly_report/index'
+    });
+  },
   // 跳转到推荐页面
   goToRecommendation() {
     if (!this.data.userInfo || !this.data.userInfo.goal) {

@@ -1,29 +1,55 @@
 <view class="container">
+  <!-- 顶部汇总 -->
   <view class="summary-section">
     <view class="summary-title">今日营养总览</view>
-    <view class="summary-item">热量：{{nutritionSum.calories}} 大卡</view>
-    <view class="summary-item">蛋白质：{{nutritionSum.protein}} g</view>
-    <view class="summary-item">碳水：{{nutritionSum.carbs}} g</view>
-    <view class="summary-item">脂肪：{{nutritionSum.fat}} g</view>
+    <view class="summary-grid">
+      <view class="summary-item">
+        <text class="sum-num">{{nutritionSum.calories}}</text>
+        <text class="sum-unit">大卡</text>
+        <text class="sum-label">热量</text>
+      </view>
+      <view class="summary-item">
+        <text class="sum-num">{{nutritionSum.protein}}</text>
+        <text class="sum-unit">g</text>
+        <text class="sum-label">蛋白质</text>
+      </view>
+      <view class="summary-item">
+        <text class="sum-num">{{nutritionSum.carbs}}</text>
+        <text class="sum-unit">g</text>
+        <text class="sum-label">碳水</text>
+      </view>
+      <view class="summary-item">
+        <text class="sum-num">{{nutritionSum.fat}}</text>
+        <text class="sum-unit">g</text>
+        <text class="sum-label">脂肪</text>
+      </view>
+    </view>
   </view>
 
+  <!-- 进食明细 -->
   <view class="records-section">
     <view class="records-title">进食明细</view>
     <block wx:if="{{records.length}}">
-      <block wx:for="{{records}}" wx:key="time">
+      <block wx:for="{{records}}" wx:key="id">
         <view class="record-card">
-          <view class="record-row">
+          <view class="record-top">
             <text class="food-name">{{item.food_name}}</text>
+            <text class="meal-type-tag" style="background: {{item.meal_type_color}}20; color: {{item.meal_type_color}};">
+              {{item.meal_type_cn}}
+            </text>
+          </view>
+          <view class="record-meta">
+            <text class="canteen-text">📍 {{item.canteen}}</text>
             <text class="record-time">{{item.time}}</text>
           </view>
-          <view class="record-row">
-            <text>热量: {{item.calories}} 大卡</text>
-            <text>蛋白质: {{item.protein}}g</text>
-            <text>碳水: {{item.carbs}}g</text>
-            <text>脂肪: {{item.fat}}g</text>
+          <view class="record-nutrition">
+            <text class="nutri-item">{{item.calories}} 大卡</text>
+            <text class="nutri-item">蛋白 {{item.protein}}g</text>
+            <text class="nutri-item">碳水 {{item.carbs}}g</text>
+            <text class="nutri-item">脂肪 {{item.fat}}g</text>
           </view>
+          <button size="mini" class="delete-btn" data-id="{{item.id}}" bindtap="deleteRecord">删除</button>
         </view>
-        <button size="mini" data-id="{{item.id}}" bindtap="deleteRecord">删除</button>
       </block>
     </block>
     <view wx:else class="empty-tip">今日暂无进食记录</view>
