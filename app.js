@@ -7,8 +7,10 @@ App({
     console.log('[日志] app.js onLaunch: 本地 userInfo', userInfo);
     // 启动时同步 globalData，无论 user_id 是否存在都赋值
     this.globalData.userInfo = userInfo;
+    // 读取本地缓存的登录 token
+    this.globalData.token = wx.getStorageSync('token') || '';
     console.log('[日志] app.js onLaunch: globalData.userInfo 已赋值', this.globalData.userInfo);
-    // 微信登录获取 openid
+    // 微信登录获取 openid + token
     wx.login({
       success: (res) => {
         console.log('[日志] wx.login 成功，code:', res.code);
@@ -18,6 +20,12 @@ App({
             if (result.success && result.openid) {
               userInfo.user_id = result.openid;
               that.saveUserInfo(userInfo);
+              // 保存登录 token，后续请求凭此鉴权
+              if (result.token) {
+                that.globalData.token = result.token;
+                wx.setStorageSync('token', result.token);
+                console.log('[日志] app.js onLaunch: token 已保存');
+              }
               // 立即同步 globalData
               that.globalData.userInfo = userInfo;
               console.log('[日志] app.js onLaunch: user_id 已赋值', userInfo.user_id);
@@ -44,6 +52,7 @@ App({
   // 全局数据
   globalData: {
     userInfo: null,
+    token: '',
     baseUrl: 'http://127.0.0.1:5000/api'
   },
 
@@ -56,18 +65,25 @@ App({
     wx.setStorageSync('userInfo', mergedUserInfo);
   },
 
-  // 统一的网络请求方法
-  request(url, data = {}, method = 'POST') {
+  // 统一的网络请求方法（自动带 token；token 失效时自动重登并重试一次）
+  request(url, data = {}, method = 'POST', isRetry = false) {
+    const that = this;
     return new Promise((resolve, reject) => {
       wx.request({
         url: this.globalData.baseUrl + url,
         data: data,
         method: method,
         header: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + (this.globalData.token || '')
         },
         success: (res) => {
-          if (res.statusCode === 200) {
+          if (res.statusCode === 401 && !isRetry) {
+            // token 失效 → 重新登录后重试一次
+            that.reLogin().then(() => {
+              return that.request(url, data, method, true);
+            }).then(resolve).catch(reject);
+          } else if (res.statusCode === 200) {
             resolve(res.data);
           } else {
             reject(res.data);
@@ -76,6 +92,33 @@ App({
         fail: (err) => {
           reject(err);
         }
+      });
+    });
+  },
+
+  // 重新登录：token 失效时调用，换取新 token
+  reLogin() {
+    const that = this;
+    return new Promise((resolve, reject) => {
+      wx.login({
+        success: (res) => {
+          if (res.code) {
+            that.request('/wxlogin', { code: res.code }, 'POST', true).then(result => {
+              if (result.success && result.token) {
+                that.globalData.token = result.token;
+                wx.setStorageSync('token', result.token);
+                console.log('[日志] reLogin 成功，token 已更新');
+                resolve();
+              } else {
+                console.warn('[日志] reLogin 失败：', result);
+                reject(new Error('重新登录失败'));
+              }
+            }).catch(reject);
+          } else {
+            reject(new Error('wx.login 未返回 code'));
+          }
+        },
+        fail: reject
       });
     });
   }

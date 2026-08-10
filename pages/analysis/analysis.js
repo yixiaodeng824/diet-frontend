@@ -31,6 +31,31 @@ Page({
     });
   },
 
+  // 上传图片（带登录 token；token 失效自动重登重传一次）
+  _uploadImage(filePath, isRetry = false) {
+    const app = getApp();
+    return new Promise((resolve, reject) => {
+      wx.uploadFile({
+        url: app.globalData.baseUrl + '/detect',
+        filePath: filePath,
+        name: 'image',
+        header: {
+          'Authorization': 'Bearer ' + (app.globalData.token || '')
+        },
+        success: (uploadRes) => {
+          if (uploadRes.statusCode === 401 && !isRetry) {
+            app.reLogin().then(() => {
+              this._uploadImage(filePath, true).then(resolve).catch(reject);
+            }).catch(reject);
+          } else {
+            resolve(uploadRes);
+          }
+        },
+        fail: reject,
+      });
+    });
+  },
+
   // 第一步：上传 → YOLO 识别
   async uploadAndDetect(filePath) {
     this._stopTyping();
@@ -47,15 +72,7 @@ Page({
     try {
       wx.showLoading({ title: '识别中...', mask: true });
 
-      const uploadRes = await new Promise((resolve, reject) => {
-        wx.uploadFile({
-          url: getApp().globalData.baseUrl + '/detect',
-          filePath: filePath,
-          name: 'image',
-          success: resolve,
-          fail: reject,
-        });
-      });
+      const uploadRes = await this._uploadImage(filePath);
 
       const result = JSON.parse(uploadRes.data);
       if (!result.success) {
