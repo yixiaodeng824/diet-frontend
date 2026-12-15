@@ -258,7 +258,8 @@ Page({
     });
   },
   goToToday() {
-    wx.navigateTo({
+    // today 是 tabBar 页面，只能用 switchTab，用 navigateTo 会静默失败
+    wx.switchTab({
       url: '/pages/today/today'
     });
   },
