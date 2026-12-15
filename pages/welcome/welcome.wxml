@@ -1,18 +1,21 @@
 <!--pages/welcome/welcome.wxml-->
 <view class="container">
   <view class="welcome-section">
+    <view class="logo-area">
+      <text class="logo-emoji">🥗</text>
+    </view>
     <text class="welcome-title">欢迎使用膳食健康助手</text>
     <text class="welcome-subtitle">开启您的健康饮食之旅</text>
-    
+
     <view class="input-section">
-      <input 
+      <input
         class="name-input"
         placeholder="请输入您的姓名"
         bindinput="onNameInput"
         value="{{userName}}"
         maxlength="10"
       />
-      <button 
+      <button
         class="enter-btn"
         bindtap="enterApp"
         disabled="{{!userName}}"

@@ -1,77 +1,482 @@
-  /* pages/index/index.wxss */
-  .container {
-    padding: 40rpx;
-    min-height: 100vh;
-    background: #f5f5f5;
-  }
+/* pages/index/index.wxss —— 浅绿毛玻璃 + 低饱和雾蓝/鼠尾草绿（对齐概念图） */
+.page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 24rpx 32rpx 60rpx;
+  background: linear-gradient(180deg, #eaf7f3 0%, #eef8ff 34%, #f3fbf7 68%, #f7fcfa 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
 
-  .header {
-    margin-bottom: 60rpx;
-  }
+/* ========== Header ========== */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 36rpx;
+  padding-top: 12rpx;
+}
 
-  .greeting {
-    display: block;
-    font-size: 44rpx;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 10rpx;
-  }
+.greeting {
+  font-size: 50rpx;
+  font-weight: 700;
+  color: #222222;
+  letter-spacing: 1rpx;
+  line-height: 1.3;
+}
 
-  .subtitle {
-    display: block;
-    font-size: 28rpx;
-    color: #666;
-  }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
 
-  .function-cards {
-    display: flex;
-    flex-direction: column;
-    gap: 30rpx;
-  }
+.date {
+  font-size: 26rpx;
+  color: #666666;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 10rpx 22rpx;
+  border-radius: 30rpx;
+}
 
-  .card {
-    display: flex;
-    align-items: center;
-    padding: 40rpx;
-    background: white;
-    border-radius: 20rpx;
-    box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.08);
-  }
+/* ========== Card 通用（更白更透的毛玻璃） ========== */
+.card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(22rpx);
+  -webkit-backdrop-filter: blur(22rpx);
+  border-radius: 34rpx;
+  box-shadow: 0 12rpx 34rpx rgba(80, 150, 180, 0.07), 0 2rpx 8rpx rgba(90, 170, 150, 0.04);
+  border: 1rpx solid rgba(255, 255, 255, 0.8);
+}
 
-  .card-icon {
-    font-size: 60rpx;
-    margin-right: 30rpx;
-  }
+/* ========== Calorie Card ========== */
+.calorie-card {
+  position: relative;
+  z-index: 5;
+  padding: 22rpx 30rpx 134rpx;
+}
 
-  .card-content {
-    flex: 1;
-  }
+/* ========== Ring ========== */
+/* 布局盒固定 320rpx 保证卡片高度不变；环实际 336rpx，四周各溢出 8rpx */
+.ring-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  width: 320rpx;
+  height: 320rpx;
+  margin: 0 auto 20rpx;
+}
 
-  .card-title {
-    display: block;
-    font-size: 32rpx;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 8rpx;
-  }
+/* 外圈：很浅的灰绿完整底轨 + 白色细边 + 灰绿描边（像一圈细边框，柔和不生硬） */
+.ring-progress {
+  position: absolute;
+  top: -8rpx;
+  left: -8rpx;
+  width: 336rpx;
+  height: 336rpx;
+  border-radius: 50%;
+  background: #e8f4ef;
+  /* 1) 底轨内阴影：让轨道有一点凹进去的深度，不再像平涂
+     2) 3rpx 白色高光边 + 5rpx 半透明浅青外描边：形成柔和的“外边缘”
+     3) 两层浅蓝绿外发光：贴卡片但不成硬投影 */
+  box-shadow: inset 0 2rpx 5rpx rgba(140, 180, 170, 0.20),
+              0 0 0 3rpx rgba(255, 255, 255, 0.96),
+              0 0 0 5rpx rgba(158, 220, 228, 0.28),
+              0 10rpx 30rpx rgba(80, 180, 200, 0.13),
+              0 0 26rpx rgba(96, 214, 170, 0.15);
+}
 
-  .card-desc {
-    display: block;
-    font-size: 24rpx;
-    color: #666;
-  }
+/* 进度弧：conic-gradient 从 12 点方向(0deg)顺时针，柔和蓝 → 青绿 → 浅绿 */
+.ring-arc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 336rpx;
+  height: 336rpx;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 6rpx rgba(63, 169, 245, 0.16));
+}
 
-  .card-arrow {
-    font-size: 36rpx;
-    color: #999;
-  }
+/* 内圆：挖空成 40rpx 环宽，中心放两行文字；内缘同样加白色细边 + 灰绿描边 */
+.ring-inner {
+  position: absolute;
+  top: 40rpx;
+  left: 40rpx;
+  width: 256rpx;
+  height: 256rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.98);
+  /* 内缘白高光 3rpx + 浅青描边 5rpx + 顶部内阴影：让环有厚度、不贴平在卡片上 */
+  box-shadow: inset 0 0 0 3rpx rgba(255, 255, 255, 0.98),
+              inset 0 0 0 5rpx rgba(160, 214, 210, 0.18),
+              inset 0 3rpx 8rpx rgba(120, 165, 155, 0.10),
+              0 2rpx 12rpx rgba(90, 130, 120, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
 
-  .tip {
-    margin-top: 40rpx;
-    text-align: center;
-    font-size: 24rpx;
-    color: #999;
-    padding: 20rpx;
-    background: rgba(7, 193, 96, 0.1);
-    border-radius: 12rpx;
-  }
+/* 两端圆角收口小圆点，直径与环宽一致 */
+.ring-cap {
+  position: absolute;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  z-index: 3;
+}
+
+/* 12 点进度条头部箭头：先做成朝上的凹底燕尾，再整体旋转 90° 指向顺时针
+   盒子中心钉在 (50%, 20rpx) 即 12 点环带中线，旋转绕自身中心 → 不会偏左偏右 */
+.ring-arrow {
+  position: absolute;
+  left: 50%;
+  top: 20rpx;
+  width: 32rpx;
+  height: 27rpx;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+  z-index: 4;
+  /* 很轻的柔光，让箭头不像硬贴上去的白块 */
+  filter: drop-shadow(0 1rpx 2rpx rgba(60, 150, 195, 0.22));
+}
+
+.ring-arrow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32rpx;
+  height: 27rpx;
+  background: rgba(255, 255, 255, 0.96);
+  /* 旋转前的形状：朝上的大三角 (50%,0)-(100%,100%)-(0,100%)，
+     底部正中 (50%,56%) 向内凹成燕尾；旋转 90° 后尖端朝右(顺时针) */
+  clip-path: polygon(50% 0%, 100% 100%, 50% 56%, 0% 100%);
+  z-index: 2;
+}
+
+/* 箭头外描边：比本体大 3rpx 的浅蓝绿，避免白箭头压在浅色底轨上看不清 */
+.ring-arrow::after {
+  content: '';
+  position: absolute;
+  top: -3rpx;
+  left: -3rpx;
+  width: 38rpx;
+  height: 33rpx;
+  background: rgba(72, 168, 214, 0.38);
+  clip-path: polygon(50% 0%, 100% 100%, 50% 56%, 0% 100%);
+  z-index: 1;
+}
+
+.ring-cap-end {
+  background: linear-gradient(135deg, #45D6D0, #52E39E);
+}
+
+/* 中心文字：标题小字深灰，数值加粗 */
+.ring-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #666666;
+  margin-bottom: 10rpx;
+  white-space: nowrap;
+}
+
+.ring-sub {
+  display: block;
+  font-size: 32rpx;
+  color: #222222;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.ring-sub-empty {
+  color: #a9b8b2;
+}
+
+/* ========== Nutrition ========== */
+/* 相对定位 + z-index 抬高，保证蛋白质/碳水/脂肪永远压在环之上，不被环带盖住 */
+.nutrition {
+  position: relative;
+  z-index: 8;
+  padding: 0 10rpx;
+}
+
+.nutri-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  margin-bottom: 12rpx;
+}
+
+.nutri-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  background: transparent;
+  padding: 0 8rpx;
+}
+
+.nutri-name {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.nutri-num {
+  font-size: 32rpx;
+  color: #222222;
+  font-weight: 700;
+}
+
+.nutri-num-empty {
+  color: #c3cfc9;
+}
+
+.nutri-arrow {
+  display: none;
+}
+
+.nutri-bar-wrap {
+  margin-bottom: 14rpx;
+}
+
+/* 有数据时：由 wxml 动态渲染的彩色分段条 */
+.nutri-bar {
+  height: 14rpx;
+  border-radius: 7rpx;
+  background: #eef5f2;
+  position: relative;
+  overflow: hidden;
+}
+
+.nutri-seg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transition: all 0.6s ease;
+}
+
+.nutri-seg:first-child {
+  border-radius: 7rpx 0 0 7rpx;
+}
+
+.nutri-seg:last-child {
+  border-radius: 0 7rpx 7rpx 0;
+}
+
+.nutri-bar-empty {
+  background: #eef5f2;
+}
+
+.nutri-bottom {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 2rpx;
+}
+
+.nutri-pct {
+  font-size: 22rpx;
+  color: #7a8c85;
+}
+
+.nutri-pct-empty {
+  color: #d4ded9;
+}
+
+/* ========== Camera Notch（卡片底边中央向下凸出的小半圆，与卡片同色同层） ========== */
+.camera-notch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -132rpx;          /* 半圆顶边正好贴住卡片底边，形成一体化过渡 */
+  width: 264rpx;
+  height: 132rpx;
+  margin: 0 auto;           /* 水平居中，不用负 margin */
+  border-radius: 0 0 132rpx 132rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10rpx 24rpx rgba(63, 169, 245, 0.08);
+  z-index: 1;
+}
+
+/* ========== Camera Button（绝对定位于半圆顶边中点，被半圆完整托住） ========== */
+.camera-btn {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 240rpx;
+  height: 240rpx;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 30rpx rgba(63, 169, 245, 0.16),
+              0 3rpx 10rpx rgba(82, 227, 158, 0.12);
+  z-index: 2;
+}
+
+/* 细的柔和渐变描边（218 - 202 = 8rpx 环宽） */
+.camera-ring {
+  width: 218rpx;
+  height: 218rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3FA9F5 0%, #52E39E 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 白色内面（含相机图标） */
+.camera-face {
+  width: 202rpx;
+  height: 202rpx;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* CSS 相机图标 */
+.camera-icon {
+  width: 62rpx;
+  height: 46rpx;
+  border: 3rpx solid #2FA3DB;
+  border-radius: 9rpx;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.camera-icon::before {
+  content: '';
+  position: absolute;
+  top: -13rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24rpx;
+  height: 13rpx;
+  border: 3rpx solid #2FA3DB;
+  border-bottom: none;
+  border-radius: 9rpx 9rpx 0 0;
+  box-sizing: border-box;
+}
+
+.camera-icon-lens {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 22rpx;
+  height: 22rpx;
+  border: 3rpx solid #2FA3DB;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.camera-icon-plus {
+  position: absolute;
+  top: 36rpx;
+  right: 36rpx;
+  font-size: 32rpx;
+  color: #2FA3DB;
+  font-weight: 300;
+  line-height: 1;
+}
+
+/* ========== Diet Card ========== */
+.diet-card {
+  margin-top: 144rpx;       /* 让出相机按钮下凸的半圆，避免切断按钮（已压缩到最小安全值） */
+  padding: 34rpx 34rpx 34rpx;
+}
+
+.diet-header {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: 26rpx;
+}
+
+.diet-accent {
+  width: 8rpx;
+  height: 34rpx;
+  background: linear-gradient(180deg, #3FA9F5 0%, #52E39E 100%);
+  border-radius: 4rpx;
+}
+
+.diet-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #222222;
+}
+
+.diet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.diet-item {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 22rpx;
+  padding: 30rpx 26rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4rpx 14rpx rgba(120, 150, 140, 0.06);
+}
+
+/* 左侧细竖条：蓝 → 绿渐变 */
+.item-bar {
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 7rpx;
+  border-radius: 4rpx;
+  background: linear-gradient(180deg, #3FA9F5 0%, #52E39E 100%);
+}
+
+.item-main {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  margin-left: 24rpx;
+}
+
+.item-name {
+  font-size: 29rpx;
+  color: #333333;
+}
+
+.item-cal {
+  font-size: 29rpx;
+  color: #222222;
+  font-weight: 700;
+  margin-left: 12rpx;
+}
+
+.item-arrow {
+  font-size: 30rpx;
+  color: #c2cfc9;
+  margin-left: 12rpx;
+}
+
+/* ========== 饮食列表空状态 ========== */
+.diet-empty {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60rpx 0;
+}
+
+.diet-empty-text {
+  font-size: 26rpx;
+  color: #a9bbb3;
+}

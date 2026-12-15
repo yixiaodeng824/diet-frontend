@@ -1,1 +1,74 @@
 /* pages/recommendation/recommendation.wxss */
+page {
+  background: linear-gradient(180deg, #f1f7f4 0%, #f8fafc 100%);
+  min-height: 100vh;
+}
+
+.container {
+  padding: 40rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.header {
+  text-align: center;
+  margin: 32rpx 0 40rpx;
+}
+
+.title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 12rpx;
+}
+
+.subtitle {
+  font-size: 26rpx;
+  color: #64748b;
+}
+
+.recommendation-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 48rpx 36rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.06);
+  text-align: center;
+}
+
+.ai-icon {
+  font-size: 72rpx;
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 28rpx;
+}
+
+.recommendation-content {
+  text-align: left;
+  font-size: 28rpx;
+  color: #334155;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 200rpx;
+}
+
+.generate-btn {
+  margin-top: 40rpx;
+  height: 96rpx;
+  border-radius: 48rpx;
+  background: linear-gradient(135deg, #0ea5e9 0%, #22c55e 100%);
+  color: #fff;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 0 12rpx 32rpx rgba(14, 165, 233, 0.25);
+}
+
+.generate-btn::after {
+  border: none;
+}

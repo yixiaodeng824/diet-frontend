@@ -5,7 +5,7 @@
   </view>
 
   <view class="recommendation-card">
-    <image src="/images/ai.png" class="ai-icon"></image>
+    <view class="ai-icon">🤖</view>
     <text class="card-title">AI营养师建议</text>
     
     <view class="recommendation-content">

@@ -1,51 +1,113 @@
-<!--pages/index/index.wxml-->
-<view class="container">
+<!-- pages/index/index.wxml -->
+<view class="page">
+  <!-- 顶部问候区 -->
   <view class="header">
-    <text class="greeting">你好，{{userInfo ? userInfo.name : '朋友'}}！</text>
-    <text class="subtitle">今天想吃什么？</text>
-  </view>
-
-  <view class="function-cards">
-    <view class="card" bindtap="goToAnalysis">
-      <view class="card-icon">📷</view>
-      <view class="card-content">
-        <text class="card-title">拍照计算卡路里</text>
-        <text class="card-desc">AI识别食材，分析营养成分</text>
-      </view>
-      <view class="card-arrow">→</view>
-    </view>
-    <view class="card" bindtap="goToToday">
-      <view class="card-icon">📅</view>
-      <view class="card-content">
-        <text class="card-title">今日饮食</text>
-        <text class="card-desc">查看今日进食与营养统计</text>
-      </view>
-      <view class="card-arrow">→</view>
-    </view>
-    <view class="card" bindtap="goToRecommendation">
-      <view class="card-icon">🍽️</view>
-      <view class="card-content">
-        <text class="card-title">个性化饮食推荐</text>
-        <text class="card-desc" wx:if="{{userInfo && userInfo.goal}}">
-          根据您的{{userInfo.goal === 'gain' ? '增肌' : userInfo.goal === 'lose' ? '减脂' : '健康维持'}}目标推荐
-        </text>
-        <text class="card-desc" wx:else>
-          请先完善个人信息
-        </text>
-      </view>
-      <view class="card-arrow">→</view>
-    </view>
-    <view class="card" bindtap="goToWeeklyReport">
-      <view class="card-icon">📊</view>
-      <view class="card-content">
-        <text class="card-title">周饮食报告</text>
-        <text class="card-desc">AI分析本周饮食，个性化改进建议</text>
-      </view>
-      <view class="card-arrow">→</view>
+    <text class="greeting">{{greetingPrefix}}{{userName || defaultName}}{{greetingSuffix}}</text>
+    <view class="header-right">
+      <text class="date">{{todayDate}}</text>
     </view>
   </view>
 
-  <view class="tip" wx:if="{{!userInfo || !userInfo.goal}}">
-    💡 完善个人信息，获得更精准的健康建议
+  <!-- 热量卡片 -->
+  <view class="card calorie-card">
+    <!-- 环形进度 -->
+    <view class="ring-box">
+      <!-- 细环 + 低饱和渐变进度弧：conic-gradient 从正上方(0deg)顺时针，按 ringPercent 动态比例 -->
+      <view class="ring-progress">
+        <view class="ring-arc"
+              style="background: conic-gradient(from 0deg, #3FA9F5 0deg, #45D6D0 {{ringPercent * 180}}deg, #52E39E {{ringPercent * 360}}deg, rgba(0,0,0,0) {{ringPercent * 360}}deg 360deg);"></view>
+        <view class="ring-inner">
+          <text class="ring-title">{{ringTitle}}</text>
+          <text class="ring-sub {{consumedCal <= 0 ? 'ring-sub-empty' : ''}}">{{consumedCal || 0}}{{ringSeparator}}{{targetCal || 2000}} {{calUnit}}</text>
+        </view>
+        <!-- 12 点环线正中燕尾箭头：标出顺时针进度方向 -->
+        <view class="ring-arrow"></view>
+        <!-- 终点圆角收口（坐标由 js 按角度算） -->
+        <view wx:if="{{ringPercent > 0}}" class="ring-cap ring-cap-end"
+              style="left: {{ringCapLeft}}rpx; top: {{ringCapTop}}rpx;"></view>
+      </view>
+    </view>
+
+    <!-- 营养素比例 -->
+    <view class="nutrition">
+      <view class="nutri-top">
+        <block wx:if="{{nutrients && nutrients.length > 0}}">
+          <view class="nutri-cell" wx:for="{{nutrients}}" wx:key="name">
+            <text class="nutri-name">{{item.name}}</text>
+            <text class="nutri-num">{{item.value}}{{item.unit || weightUnit}}</text>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="nutri-cell" wx:for="{{defaultNutrients}}" wx:key="name">
+            <text class="nutri-name">{{item.name}}</text>
+            <text class="nutri-num nutri-num-empty">{{item.value}}{{item.unit || weightUnit}}</text>
+          </view>
+        </block>
+        <text class="nutri-arrow">{{arrowIcon}}</text>
+      </view>
+
+      <view class="nutri-bar-wrap">
+        <view wx:if="{{nutrients && nutrients.length > 0}}" class="nutri-bar">
+          <view class="nutri-seg"
+                wx:for="{{nutrients}}"
+                wx:key="name"
+                style="left: {{item.segStart}}%; width: {{item.pctNum}}%; background: {{item.grad || item.color}};"></view>
+        </view>
+        <view wx:if="{{!nutrients || nutrients.length === 0}}" class="nutri-bar nutri-bar-empty"></view>
+      </view>
+
+      <view class="nutri-bottom">
+        <block wx:if="{{nutrients && nutrients.length > 0}}">
+          <text class="nutri-pct" wx:for="{{nutrients}}" wx:key="name">{{item.pct}}{{pctUnit}}</text>
+        </block>
+        <block wx:else>
+          <text class="nutri-pct nutri-pct-empty" wx:for="{{defaultNutrients}}" wx:key="name">{{item.pct}}{{pctUnit}}</text>
+        </block>
+      </view>
+    </view>
+
+    <!-- 卡片底边正中央向下凸出的小半圆：与卡片同色，把相机按钮完整包住 -->
+    <view class="camera-notch">
+      <view class="camera-btn" bindtap="goToAnalysis">
+        <view class="camera-ring">
+          <view class="camera-face">
+            <view class="camera-icon">
+              <view class="camera-icon-lens"></view>
+            </view>
+            <text class="camera-icon-plus">{{cameraPlus}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日饮食卡片 -->
+  <view class="card diet-card">
+    <view class="diet-header">
+      <view class="diet-accent"></view>
+      <text class="diet-title">{{dietTitle}}</text>
+    </view>
+
+    <view class="diet-list">
+      <block wx:if="{{todayMeals && todayMeals.length > 0}}">
+        <view class="diet-item"
+              wx:for="{{todayMeals}}"
+              wx:key="id"
+              bindtap="goToToday"
+              data-meal="{{item.type}}">
+          <view class="item-bar"></view>
+          <view class="item-main">
+            <text class="item-name">{{item.mealName}}{{item.separator || separator}}{{item.foodName}}</text>
+            <text class="item-cal">{{item.calories}} {{item.calUnit || calUnit}}</text>
+          </view>
+          <text class="item-arrow">{{arrowIcon}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="diet-empty">
+          <text class="diet-empty-text">{{emptyMealText}}</text>
+        </view>
+      </block>
+    </view>
   </view>
 </view>

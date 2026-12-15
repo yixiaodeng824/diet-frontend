@@ -2,33 +2,39 @@
   "pages": [
     "pages/welcome/welcome",
     "pages/index/index",
-    "pages/profile/profile",
+    "pages/today/today",
+    "pages/weekly_report/index",
     "pages/analysis/analysis",
     "pages/recommendation/recommendation",
-    "pages/today/today",
-    "pages/weekly_report/index"
+    "pages/profile/profile"
   ],
   "window": {
     "navigationBarTitleText": "膳食健康助手",
-    "navigationBarBackgroundColor": "#07c160",
-    "navigationBarTextStyle": "white"
+    "navigationBarBackgroundColor":"#e9f1ec",
+    "navigationBarTextStyle": "black"
   },
   "tabBar": {
-    "color": "#7f8c8d",
-    "selectedColor": "#07c160",
+    "color": "#8aa098",
+    "selectedColor": "#6f9e8c",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页",
-        "iconPath": "/images/home.png",
-        "selectedIconPath": "/images/home-active.png"
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/today/today",
+        "text": "记录"
+      },
+      {
+        "pagePath": "pages/weekly_report/index",
+        "text": "分析"
       },
       {
         "pagePath": "pages/profile/profile",
-        "text": "我的",
-        "iconPath": "/images/profile.png",
-        "selectedIconPath": "/images/profile-active.png"
+        "text": "我的"
       }
     ]
-  }
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
 }

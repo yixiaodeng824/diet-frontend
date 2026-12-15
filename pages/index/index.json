@@ -1,4 +1,5 @@
 {
-  "usingComponents": {},
-  "navigationBarTitleText": "膳食分析助手"
+  "navigationBarTitleText": "膳食健康助手",
+  "navigationBarBackgroundColor": "#e9f1ec",
+  "navigationBarTextStyle": "black"
 }
